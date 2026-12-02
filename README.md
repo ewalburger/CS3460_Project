@@ -42,10 +42,18 @@ run this command in the main directory `sudo ./build/flow_monitor` and it should
 ## Test Instructions
 
 First, clone the GoogleTests Repository into a separate repository from this one.
+This is how it should be set up:
+
+workspace/
+├── googletest/          # Separate cloned googletest repo
+└── CS3460_Project/      # This project repo
+    ├── CMakeLists.txt
+    ├── src/
+    └── tests/
 
 `git clone https://github.com/google/googletest.git`
 
-Next, in the terminal, build the GoogleTests Repository using the following commands:
+Next, in the GoogleTests Repository terminal, build the GoogleTests Repository using the following commands:
 
 `mkdir build`
 `cd build`

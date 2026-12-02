@@ -38,3 +38,9 @@ You can choose to use the build script or the manual build instructions.
 run this command in the main directory `sudo ./build/flow_monitor` and it should print interface options
 
 - sudo is important in this command because capturing network packets using libpcap requires root or administrator privileges
+
+## Test Instructions
+
+To run the tests:
+`cmake --build build`
+`ctest --test-dir build --output-on-failure`

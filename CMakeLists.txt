@@ -38,6 +38,7 @@ add_executable(flow_monitor_tests
     tests/flow_aggregator_test.cpp
     tests/report_formatter_test.cpp
     tests/packet_queue_test.cpp
+    tests/flow_monitor_test.cpp
 )
 target_link_libraries(flow_monitor_tests PRIVATE flow_monitor_lib GTest::gtest_main)
 gtest_discover_tests(flow_monitor_tests)

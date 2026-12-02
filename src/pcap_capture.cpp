@@ -15,6 +15,14 @@ void handle_sigint(int) {
     stop_requested = 1;
 }
 
+bool capture_stop_requested() {
+    return stop_requested != 0;
+}
+
+void reset_capture_stop_request() {
+    stop_requested = 0;
+}
+
 void PcapCapture::open(const std::string& interface_name) {
     char errbuf[PCAP_ERRBUF_SIZE]{};
     pcap_t* raw = pcap_open_live(interface_name.c_str(), 65535, 0, 1000, errbuf);
@@ -27,7 +35,7 @@ void PcapCapture::open(const std::string& interface_name) {
         throw std::runtime_error("this milestone supports Ethernet capture only");
     }
 
-    stop_requested = 0;
+    reset_capture_stop_request();
     handle_ = std::move(handle);
 }
 
@@ -41,7 +49,7 @@ void PcapCapture::capturePackets(PacketQueue& packets) {
         throw std::runtime_error(errbuf);
     }
 
-    while (stop_requested == 0) {
+    while (!capture_stop_requested()) {
         struct pcap_pkthdr* header = nullptr;
         const u_char* bytes = nullptr;
 

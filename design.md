@@ -242,8 +242,8 @@ Our plan is to introduce a sorting interface with two implementations:
 ## Evaluation Results
 
 Through writing tests we found that our code continues to work as expected after refactoring it to be object oriented.
-All of our tests pass, we wrote 11 in total that cover every part of the system.
-The tests are focused on the flow_aggregator, packet_parser, packet_queue, and report_formatter.
-The tests cover regular cases and edge cases, and everything is working as expected.
-A remaining limitation is that the tests don't interact with a real network system, so they're not capturing actual flows.
-If we were adding our tests to a CI/CD pipeline, or an automated testing interface, we may want to hook them up to a virtual environment or a more realistic system.
+The 15 GoogleTest cases cover the nine planned test scenarios using controlled inputs and a fake capture source.
+They exercise packet parsing, interface selection, queueing, flow aggregation, reporting, sorting, and monitor shutdown and timing.
+The tests pass, including repeated runs of the timing and shutdown cases.
+A remaining limitation is that the suite does not use a real network interface or capture live traffic; the fake source verifies the monitor pipeline without validating live libpcap behavior.
+For a CI/CD pipeline, the live capture path could be tested separately in a controlled virtual network environment.

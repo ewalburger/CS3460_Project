@@ -57,6 +57,18 @@ TEST(ReportFormatterTest, AppliesRowLimitAndFormatsProtocolAndStatistics) {
     EXPECT_NE(report.find("TCP  192.0.2.2:2345 -> 198.51.100.2:80    2    60"),
               std::string::npos);
     EXPECT_EQ(report.find("192.0.2.1:1234"), std::string::npos);
+
+    const ReportConfiguration one_row{1, 1, SortCriterion::PACKETS};
+    const std::string one_row_report =
+        formatter.format(snapshot, one_row, strategy);
+    EXPECT_NE(one_row_report.find("Showing: 1"), std::string::npos);
+    EXPECT_EQ(one_row_report.find("192.0.2.2:2345"), std::string::npos);
+
+    const ReportConfiguration three_rows{1, 3, SortCriterion::PACKETS};
+    const std::string three_row_report =
+        formatter.format(snapshot, three_rows, strategy);
+    EXPECT_NE(three_row_report.find("Showing: 3"), std::string::npos);
+    EXPECT_NE(three_row_report.find("192.0.2.1:1234"), std::string::npos);
 }
 
 TEST(ReportFormatterTest, FormatsEmptySnapshotAndAllowsZeroRows) {

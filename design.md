@@ -4,6 +4,7 @@ During Milestone 4 we were successfully able to implement the design that we pro
 We did not need to update the class design, interfaces, or diagrams, because our implementation did not need to be changed from the original design.
 You can find an "Evaluation Results" section at the bottom of the document.
 All of the tests that we implemented passed, and our manual testing confirmed that the system still works as expected after refactoring.
+We added a new table to the Test Design section of the document explaining what tests we created and how they satisfy the original testing cases.
 We also successfully implemented the design pattern that we proposed as an optional bonus for Milestone 3.
 
 ## 1. Requirements Analysis
@@ -202,18 +203,7 @@ The classes will work together as a pipeline coordinated by `FlowMonitor`
 
 ## 3. Test Design
 
-We designed our tests around each requirement.
-The tests listed below cover the whole system by testing small units and how they integrate together to perform the required tasks.
-The planned tests use controlled inputs with known outputs.
-Mocked packet objects will remove the need for actual packet collection in order to test our system.
-We will use the tests to make sure that each of the requirements is still being met as we go through the process of refactoring.
-Most of our tests would be considered small integration tests because they are mostly focused on functionality of the system, rather than testing specific method or functions.
-Each method and function will be covered by the tests, which will give us a fast baseline understanding of how everything is functioning as we refactor the system.
-
-Below is a table with all of our planned tests to implement and execute in the final milestone.
-They cover all edge cases, such as having packets for two directional flows, and testing invalid selections.
-They also cover all of the normal cases such as receiving packets, not receiving packets, and taking snaptshots.
-During the final milestone if we think of other potential test cases, we will be sure to add them to our design in order to get full coverage of our system.
+Tests are organized around the nine planned scenarios below. They use controlled packet data and a fake capture source where capture behavior needs to be tested without depending on a live network. The cases include both normal behavior and selected edge cases, such as reverse-direction flows, invalid interface selections, empty snapshots, and shutdown.
 
 |Test ID| Requirement ID | Test Setup | Classes involved | Expected result |
 |------|---|---|---|---|
@@ -226,6 +216,30 @@ During the final milestone if we think of other potential test cases, we will be
 | T7 | R7 | Add flows with known packet and byte totals, then test both sorting strategies. | FlowAggregator, ReportFormatter, PacketCountSortStrategy, ByteCountSortStrategy | PacketCountSortStrategy sorts by packet count descending, and ByteCountSortStrategy sorts by byte count descending. |
 | T8 | R8 | Add packets, take a snapshot, add more packets, and take another snapshot. | `FlowAggregator`, `FlowRow` | Existing flow totals increase rather than being reset or duplicated. |
 | T9 | R9 | Configure the report to show 1, 3, or more rows. | `ReportConfiguration`, `ReportFormatter` | The report contains no more than the requested number of rows. |
+
+### Implemented GoogleTest Cases
+
+The nine design IDs are scenarios; they are covered by 15 individual GoogleTest cases. The table below lists each implemented case, its design mapping, what it verifies, and the result.
+
+| GoogleTest case | Design ID(s) | Test case coverage | Result |
+|---|---|---|---|
+| `PacketParserTest.ParsesTcpPacketFields` | T3 | Parses TCP source/destination addresses and ports, protocol, and wire-byte count. | Pass |
+| `PacketParserTest.ParsesUdpPacketFields` | T3 | Parses UDP protocol, ports, and wire-byte count. | Pass |
+| `PacketParserTest.RejectsTruncatedAndUnsupportedPackets` | T3 | Rejects truncated Ethernet/transport data, unsupported protocols, and later IP fragments. | Pass |
+| `FlowAggregatorTest.KeepsReverseDirectionsAsSeparateFlows` | T6 | Aggregates A→B and B→A into two directional flow rows. | Pass |
+| `FlowAggregatorTest.SeparatesProtocolsAndAccumulatesAcrossSnapshots` | T3, T8 | Keeps TCP and UDP with the same endpoints separate; verifies packet and byte totals persist and increase across snapshots. | Pass |
+| `SortStrategyTest.SortsByPacketsAndBytesDescendingWithoutChangingInput` | T7 | Verifies both strategies sort descending and do not mutate the input snapshot. | Pass |
+| `ReportFormatterTest.AppliesRowLimitAndFormatsProtocolAndStatistics` | T3, T7, T9 | Verifies report fields, packet-based ordering, and limits of 1, 2, and 3 rows. | Pass |
+| `ReportFormatterTest.FormatsEmptySnapshotAndAllowsZeroRows` | T9 | Verifies empty-flow output and a zero-row display limit. | Pass |
+| `ReportConfigurationTest.RejectsInvalidIntervalAndNegativeRowLimit` | T5, T9 | Rejects out-of-range intervals and a negative row limit. This checks configuration validation, not report timing. | Pass |
+| `PacketQueueTest.PopsPacketsInOrderAndDrainsAfterClose` | T1, T4 | Verifies FIFO packet delivery and draining queued packets after close. | Pass |
+| `PacketQueueTest.CloseUnblocksWaitingConsumerAndRejectsLaterPushes` | T1, T4 | Verifies close wakes a blocked consumer and that later pushes are ignored. | Pass |
+| `NetworkInterfaceManagerTest.ValidSelectionOpensAndInvalidSelectionsFail` | T2 | Supplies a test interface list, passes a valid selection to a fake capture source's `open`, and checks invalid selections report an error. | Pass |
+| `FlowMonitorTest.AggregatesPacketsBeforeCaptureCompletes` | T1 | Parses several frames through the fake source and verifies the monitor reports their aggregate before capture is released. | Pass |
+| `FlowMonitorTest.StopsCaptureAndJoinsWorkersAfterSigint` | T4 | Raises `SIGINT` during fake capture and verifies capture is stopped and `run()` returns without an exception. | Pass |
+| `FlowMonitorTest.ReportsAtConfiguredIntervals` | T5 | Records report timestamps and verifies successive one-second interval reports are approximately one second apart. | Pass |
+
+The interface test exercises selection and the monitor's call to the injected fake source; it does not open a real libpcap interface. Likewise, the shutdown test verifies the monitor/capture-source coordination with a fake source rather than testing live packet capture.
 
 ## Optional Bonus - Strategy Design Pattern
 
@@ -242,8 +256,7 @@ Our plan is to introduce a sorting interface with two implementations:
 ## Evaluation Results
 
 Through writing tests we found that our code continues to work as expected after refactoring it to be object oriented.
-The 15 GoogleTest cases cover the nine planned test scenarios using controlled inputs and a fake capture source.
-They exercise packet parsing, interface selection, queueing, flow aggregation, reporting, sorting, and monitor shutdown and timing.
-The tests pass, including repeated runs of the timing and shutdown cases.
-A remaining limitation is that the suite does not use a real network interface or capture live traffic; the fake source verifies the monitor pipeline without validating live libpcap behavior.
+All 15 GoogleTest cases passed in three consecutive runs (45 successful test executions total).
+Together they cover all nine planned scenarios using controlled inputs and a fake capture source.
+A remaining limitation is that the suite does not capture live traffic or validate live libpcap interface discovery/open behavior.
 For a CI/CD pipeline, the live capture path could be tested separately in a controlled virtual network environment.

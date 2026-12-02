@@ -41,6 +41,18 @@ run this command in the main directory `sudo ./build/flow_monitor` and it should
 
 ## Test Instructions
 
-To run the tests:
+First, clone the GoogleTests Repository into a separate repository from this one.
+
+`git clone https://github.com/google/googletest.git`
+
+Next, in the terminal, build the GoogleTests Repository using the following commands:
+
+`mkdir build`
+`cd build`
+`cmake ..`
+`make`
+
+To run the tests, navigate to this repository (CS3460_Project repository), then run these commands:
+
 `cmake --build build`
 `ctest --test-dir build --output-on-failure`

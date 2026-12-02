@@ -4,8 +4,8 @@ During Milestone 4 we were successfully able to implement the design that we pro
 We did not need to update the class design, interfaces, or diagrams, because our implementation did not need to be changed from the original design.
 You can find an "Evaluation Results" section at the bottom of the document.
 All of the tests that we implemented passed, and our manual testing confirmed that the system still works as expected after refactoring.
-We added a new table to the Test Design section of the document explaining what tests we created and how they satisfy the original testing cases.
-We also successfully implemented the design pattern that we proposed as an optional bonus for Milestone 3.
+We added a new section of the document called "Implemented GoogleTest Cases" explaining what tests we created and how they satisfy the original testing cases.
+We also successfully implemented the design pattern that we proposed as an optional bonus.
 
 ## 1. Requirements Analysis
 

@@ -1,5 +1,11 @@
 # Milestone 3 - System Design for Refactoring
 
+During Milestone 4 we were successfully able to implement the design that we proposed during Milestone 3.
+We did not need to update the class design, interfaces, or diagrams, because our implementation did not need to be changed from the original design.
+You can find an "Evaluation Results" section at the bottom of the document.
+All of the tests that we implemented passed, and our manual testing confirmed that the system still works as expected after refactoring.
+We also successfully implemented the design pattern that we proposed as an optional bonus for Milestone 3.
+
 ## 1. Requirements Analysis
 
 This system captures live network flow for TCP and UDP packets. The program prints off live flow reports in a specified interval. Flow is sorted by the number of packets or number of bytes specified by the user. The system uses threads to maintain persistent flow records and print packet reports as packets arrive.
@@ -232,3 +238,12 @@ Our plan is to introduce a sorting interface with two implementations:
 
 * `PacketCountSortStrategy` which sorts by packet count, descending
 * `ByteCountSortStrategy` which sorts by byte count, descending
+
+## Evaluation Results
+
+Through writing tests we found that our code continues to work as expected after refactoring it to be object oriented.
+All of our tests pass, we wrote 11 in total that cover every part of the system.
+The tests are focused on the flow_aggregator, packet_parser, packet_queue, and report_formatter.
+The tests cover regular cases and edge cases, and everything is working as expected.
+A remaining limitation is that the tests don't interact with a real network system, so they're not capturing actual flows.
+If we were adding our tests to a CI/CD pipeline, or an automated testing interface, we may want to hook them up to a virtual environment or a more realistic system.
